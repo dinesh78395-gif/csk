@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chennai Super Kings — Forever Yellow</title>
+  <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+  <link rel="dns-prefetch" href="https://cdnjs.cloudflare.com" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-bg: #0a0a0a;
+      --color-gold: #f5c518;
+      --color-gold-dim: rgba(245,197,24,0.18);
+      --color-text: #ffffff;
+      --grain-opacity: 0.04;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: 'Barlow', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ── GRAIN OVERLAY ── */
+    .grain-overlay {
+      position: fixed;
+      inset: -200%;
+      width: 400%;
+      height: 400%;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: var(--grain-opacity);
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 256px 256px;
+      animation: grain-shift 0.15s steps(1) infinite;
+    }
+
+    @keyframes grain-shift {
+      0%   { transform: translate(0,   0  ); }
+      10%  { transform: translate(-3%, -5%); }
+      20%  { transform: translate(5%,  -2%); }
+      30%  { transform: translate(-4%,  6%); }
+      40%  { transform: translate(3%,   4%); }
+      50%  { transform: translate(-5%, -3%); }
+      60%  { transform: translate(2%,  -6%); }
+      70%  { transform: translate(-6%,  2%); }
+      80%  { transform: translate(4%,   5%); }
+      90%  { transform: translate(-2%, -4%); }
+      100% { transform: translate(0,   0  ); }
+    }
+
+    /* ── SWEEP OVERLAY ── */
+    .sweep-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--color-gold);
+      z-index: 9998;
+      transform: scaleX(0);
+      transform-origin: left;
+      pointer-events: none;
+    }
+
+    .sweep-overlay.sweep-active {
+      animation: sweep-anim 0.7s cubic-bezier(0.86, 0, 0.07, 1) forwards;
+    }
+
+    @keyframes sweep-anim {
+      0%   { transform: scaleX(0); transform-origin: left; }
+      50%  { transform: scaleX(1); transform-origin: left; }
+      51%  { transform: scaleX(1); transform-origin: right; }
+      100% { transform: scaleX(0); transform-origin: right; }
+    }
+
+    /* ── SECTION SHARED ── */
+    section { position: relative; width: 100%; }
+
+    .sticky-inner {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .parallax-bg, .parallax-fg {
+      position: absolute;
+      inset: -20%;
+      width: 140%;
+      height: 140%;
+      background-size: cover;
+      background-position: center;
+    }
+
+    /* ── HERO ── */
+    #hero {
+      height: 100vh;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #hero .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(160deg, #1a1000 0%, #0a0a0a 60%);
+      z-index: 0;
+    }
+
+    #hero .hero-bg::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 80% 60% at 60% 40%, rgba(245,197,24,0.12) 0%, transparent 70%);
+    }
+
+    #hero canvas {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    #hero .hero-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 2rem;
+    }
+
+    #hero h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 14vw, 12rem);
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+      color: var(--color-text);
+      text-shadow: 0 0 120px rgba(245,197,24,0.4);
+      opacity: 0;
+      transform: translateY(40px);
+    }
+
+    #hero h1 span {
+      color: var(--color-gold);
+      display: block;
+    }
+
+    #hero .hero-sub {
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin: 1.5rem 0 3rem;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    #hero .cta-btn {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.1rem;
+      letter-spacing: 0.25em;
+      color: var(--color-bg);
+      background: var(--color-gold);
+      border: none;
+      padding: 1rem 3rem;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 40px rgba(245,197,24,0.5), 0 0 80px rgba(245,197,24,0.2);
+      transition: transform 0.2s, box-shadow 0.2s;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    #hero .cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 0 60px rgba(245,197,24,0.7), 0 0 100px rgba(245,197,24,0.3);
+    }
+
+    #hero .cta-btn:focus {
+      outline: 2px solid var(--color-gold);
+      outline-offset: 4px;
+    }
+
+    #hero .scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      opacity: 0.5;
+    }
+
+    #hero .scroll-hint span {
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+    }
+
+    #hero .scroll-hint .chevron {
+      width: 20px;
+      height: 20px;
+      border-right: 1.5px solid #fff;
+      border-bottom: 1.5px solid #fff;
+      transform: rotate(45deg);
+      animation: bounce-chevron 1.5s ease-in-out infinite;
+    }
+
+    @keyframes bounce-chevron {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50% { transform: rotate(45deg) translateY(5px); }
+    }
+
+    /* ── DHONI SECTION ── */
+    #dhoni { height: 300vh; }
+
+    #dhoni .sticky-inner { background: #080500; }
+
+    #dhoni .parallax-bg {
+      background: radial-gradient(ellipse 100% 100% at 50% 50%, #1a0e00 0%, #0a0a0a 100%);
+    }
+
+    #dhoni .portrait-wrap {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .portrait-wrap img.portrait {
+      height: 100%;
+      width: 100%;
+      object-fit: cover;
+      object-position: center top;
+      filter: grayscale(20%) sepia(20%);
+    }
+
+    .golden-glow {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(245,197,24,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .parallax-fg {
+      background: linear-gradient(to top, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.3) 40%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .text-block {
+      position: absolute;
+      bottom: 12%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 10;
+      white-space: nowrap;
+    }
+
+    .text-block h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(3rem, 10vw, 9rem);
+      letter-spacing: 0.08em;
+      line-height: 1;
+      text-shadow: 0 0 80px rgba(245,197,24,0.6);
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    .text-block p {
+      font-size: clamp(0.85rem, 1.5vw, 1.1rem);
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--color-gold);
+      margin-top: 0.75rem;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    /* ── TRANSITION SCENE ── */
+    #transition {
+      height: 150vh;
+      overflow: hidden;
+      background: #0a0a0a;
+    }
+
+    .light-streak {
+      position: absolute;
+      top: 50%;
+      left: -100%;
+      width: 80%;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--color-gold), transparent);
+      transform: translateY(-50%);
+    }
+
+    .light-beam {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 600px;
+      height: 600px;
+      margin: -300px 0 0 -300px;
+      background: radial-gradient(ellipse at center, rgba(245,197,24,0.15) 0%, transparent 70%);
+      transform: scale(0.5);
+    }
+
+    .fog-sweep {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(105deg, transparent 30%, rgba(245,197,24,0.04) 50%, transparent 70%);
+      transform: translateX(-100%);
+    }
+
+    .stadium-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* ── RUTURAJ SECTION ── */
+    #ruturaj { height: 250vh; }
+
+    #ruturaj .sticky-inner { background: #050a05; }
+
+    #ruturaj .parallax-bg {
+      background: radial-gradient(ellipse 100% 100% at 50% 50%, #050f05 0%, #0a0a0a 100%);
+    }
+
+    #ruturaj .golden-glow {
+      background: radial-gradient(ellipse 70% 80% at 50% 50%, rgba(245,197,24,0.14) 0%, transparent 70%);
+    }
+
+    #ruturaj .text-block h2 {
+      text-shadow: 0 0 80px rgba(245,197,24,0.8);
+    }
+
+    #ruturaj { --grain-opacity: 0.03; }
+
+    /* ── SQUAD SECTION ── */
+    #squad {
+      padding: 8rem 4rem;
+      background: #060606;
+    }
+
+    #squad .section-header {
+      text-align: center;
+      margin-bottom: 5rem;
+    }
+
+    #squad .section-header h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 7vw, 6rem);
+      letter-spacing: 0.1em;
+      color: var(--color-gold);
+    }
+
+    #squad .section-header p {
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+      font-size: 0.8rem;
+      margin-top: 0.75rem;
+    }
+
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1.5rem;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .player-card {
+      background: #111;
+      border: 1px solid var(--color-gold);
+      border-radius: 4px;
+      overflow: hidden;
+      cursor: pointer;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: box-shadow 0.3s;
+      opacity: 0;
+      transform: rotateY(15deg) translateY(40px);
+    }
+
+    .player-card:focus {
+      outline: 2px solid var(--color-gold);
+      outline-offset: 3px;
+      box-shadow: 0 0 30px rgba(245,197,24,0.5);
+    }
+
+    .player-card:hover, .player-card.hovered {
+      box-shadow: 0 0 30px rgba(245,197,24,0.35), inset 0 0 30px rgba(245,197,24,0.05);
+    }
+
+    .card-border-glow {
+      position: absolute;
+      inset: 0;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: linear-gradient(135deg, rgba(245,197,24,0.3), transparent) border-box;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .player-card:hover .card-border-glow,
+    .player-card:focus .card-border-glow {
+      opacity: 1;
+    }
+
+    .card-portrait {
+      width: 100%;
+      aspect-ratio: 3/4;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+      background: #1a1a1a;
+    }
+
+    .card-portrait-placeholder {
+      width: 100%;
+      aspect-ratio: 3/4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(160deg, #1a1300 0%, #111 100%);
+    }
+
+    .card-portrait-placeholder .initials {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 3.5rem;
+      color: var(--color-gold);
+      opacity: 0.6;
+      letter-spacing: 0.1em;
+    }
+
+    .card-info {
+      padding: 1rem;
+      border-top: 1px solid rgba(245,197,24,0.2);
+    }
+
+    .card-info h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 1.15rem;
+      letter-spacing: 0.08em;
+      color: var(--color-text);
+      line-height: 1.2;
+    }
+
+    .card-info p {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--color-gold);
+      margin-top: 0.3rem;
+      opacity: 0.8;
+    }
+
+    /* ── ACHIEVEMENTS ── */
+    #achievements {
+      padding: 10rem 4rem;
+      background: var(--color-bg);
+      overflow: hidden;
+    }
+
+    .achievements-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .achievement-item {
+      display: flex;
+      align-items: baseline;
+      gap: 2rem;
+      padding: 3rem 0;
+      border-bottom: 1px solid rgba(245,197,24,0.1);
+      overflow: hidden;
+    }
+
+    .achievement-item:first-child {
+      border-top: 1px solid rgba(245,197,24,0.1);
+    }
+
+    .counter {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(4rem, 12vw, 10rem);
+      line-height: 1;
+      color: var(--color-gold);
+      letter-spacing: 0.05em;
+      min-width: 2ch;
+      text-align: right;
+    }
+
+    .achievement-label {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(1.5rem, 4vw, 3rem);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1;
+    }
+
+    .achievement-label.char-reveal span {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(20px);
+    }
+
+    /* ── TROPHY CABINET ── */
+    #trophy-cabinet {
+      position: relative;
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-bg {
+      position: absolute;
+      inset: -15%;
+      width: 130%;
+      height: 130%;
+      background: radial-gradient(ellipse 80% 80% at 50% 50%, #1a0e00 10%, #080500 50%, #0a0a0a 100%);
+      z-index: 0;
+    }
+
+    .golden-glow-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 60% 60% at 50% 50%, rgba(245,197,24,0.18) 0%, transparent 70%);
+      z-index: 1;
+    }
+
+    .trophy-emoji {
+      position: absolute;
+      font-size: clamp(8rem, 20vw, 16rem);
+      z-index: 2;
+      filter: sepia(1) saturate(3) brightness(1.1);
+      opacity: 0.3;
+      user-select: none;
+    }
+
+    .trophy-message {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      opacity: 0;
+      transform: scale(0.9);
+    }
+
+    .trophy-message h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(2.5rem, 8vw, 7rem);
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+      text-shadow: 0 0 100px rgba(245,197,24,0.8);
+    }
+
+    .trophy-message h2 span {
+      color: var(--color-gold);
+    }
+
+    .trophy-message p {
+      font-size: clamp(0.8rem, 1.5vw, 1rem);
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.5);
+      margin-top: 1.5rem;
+    }
+
+    .fade-to-black {
+      position: absolute;
+      inset: 0;
+      background: #0a0a0a;
+      opacity: 0;
+      z-index: 10;
+      pointer-events: none;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      #squad { padding: 5rem 1.5rem; }
+      .squad-grid { grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+      #achievements { padding: 6rem 1.5rem; }
+      .achievement-item { flex-direction: column; gap: 0.5rem; }
+    }
+
+    @media (min-width: 769px) and (max-width: 1199px) {
+      .squad-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    @media (min-width: 1200px) {
+      .squad-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (min-width: 1920px) {
+      .squad-grid { grid-template-columns: repeat(5, 1fr); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+      .grain-overlay { animation: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- GRAIN OVERLAY -->
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- SWEEP OVERLAY -->
+  <div class="sweep-overlay" aria-hidden="true"></div>
+
+  <!-- ══════════════════ HERO ══════════════════ -->
+  <section id="hero" data-animate>
+    <div class="hero-bg" aria-hidden="true"></div>
+    <canvas id="particles" aria-hidden="true"></canvas>
+
+    <div class="hero-content">
+      <h1 data-animate>
+        Chennai<br>
+        <span>Super Kings</span>
+      </h1>
+      <p class="hero-sub" data-animate>Forever Yellow · Whistle Podu</p>
+      <button class="cta-btn" id="cta-btn" aria-label="Explore the CSK Legacy" data-animate>
+        Explore the Legacy
+      </button>
+    </div>
+
+    <div class="scroll-hint" aria-hidden="true">
+      <span>Scroll</span>
+      <div class="chevron"></div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ DHONI LEGACY ══════════════════ -->
+  <section id="dhoni" data-animate>
+    <div class="sticky-inner">
+      <div class="parallax-bg" aria-hidden="true"></div>
+      <div class="portrait-wrap">
+        <img
+          class="portrait"
+          src="https://images.news18.com/ibnlive/uploads/2023/07/ms-dhoni-birthday-csk-1.jpg"
+          alt="MS Dhoni, Captain Cool"
+          loading="eager"
+          fetchpriority="high"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <div class="card-portrait-placeholder" style="display:none; position:absolute; inset:0; aspect-ratio:unset; width:100%; height:100%; background: linear-gradient(160deg,#1a0e00,#0a0a0a);">
+          <span class="initials" style="font-size:6rem;">MSD</span>
+        </div>
+      </div>
+      <div class="parallax-fg" aria-hidden="true"></div>
+      <div class="golden-glow" aria-hidden="true"></div>
+      <div class="text-block">
+        <h2 data-animate>FOREVER CAPTAIN</h2>
+        <p data-animate>The man who built Chennai.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ CINEMATIC TRANSITION ══════════════════ -->
+  <section id="transition" data-animate>
+    <div class="light-streak" aria-hidden="true"></div>
+    <div class="light-beam" aria-hidden="true"></div>
+    <div class="fog-sweep" aria-hidden="true"></div>
+    <div class="stadium-flash" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══════════════════ RUTURAJ ERA ══════════════════ -->
+  <section id="ruturaj" data-animate>
+    <div class="sticky-inner">
+      <div class="parallax-bg" aria-hidden="true"></div>
+      <div class="portrait-wrap">
+        <img
+          class="portrait"
+          src="C:\Users\Dinesh\Desktop\New folder\Screenshot 2026-05-28 210113.png"
+          alt="Ruturaj Gaikwad, CSK Captain"
+          loading="lazy"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+        />
+        <div class="card-portrait-placeholder" style="display:none; position:absolute; inset:0; aspect-ratio:unset; width:100%; height:100%; background: linear-gradient(160deg,#05100a,#0a0a0a);">
+          <span class="initials" style="font-size:6rem;">RG</span>
+        </div>
+      </div>
+      <div class="parallax-fg" aria-hidden="true"></div>
+      <div class="golden-glow" aria-hidden="true"></div>
+      <div class="text-block">
+        <h2 data-animate>THE NEXT ERA</h2>
+        <p data-animate>A new chapter. The same roar.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ 2026 SQUAD ══════════════════ -->
+  <section id="squad">
+    <div class="section-header">
+      <h2>2026 SQUAD</h2>
+      <p>Warriors in Yellow</p>
+    </div>
+    <div class="squad-grid" id="squad-grid"></div>
+  </section>
+
+  <!-- ══════════════════ ACHIEVEMENTS ══════════════════ -->
+  <section id="achievements">
+    <div class="achievements-inner">
+      <div class="achievement-item">
+        <span class="counter" id="counter-titles">0</span>
+        <span class="achievement-label"> IPL Titles</span>
+      </div>
+      <div class="achievement-item">
+        <span class="counter" id="counter-cl">0</span>
+        <span class="achievement-label"> Champions League Trophies</span>
+      </div>
+      <div class="achievement-item">
+        <span class="counter" style="color:#fff; font-size:clamp(2rem,6vw,5rem);">#</span>
+        <span class="achievement-label char-reveal" id="label-consistent">MOST CONSISTENT FRANCHISE</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════ TROPHY CABINET ══════════════════ -->
+  <section id="trophy-cabinet">
+    <div class="trophy-bg" aria-hidden="true"></div>
+    <div class="golden-glow-overlay" aria-hidden="true"></div>
+    <div class="trophy-emoji" aria-hidden="true">🏆</div>
+    <div class="trophy-message">
+      <h2>WHISTLE PODU <span>FOREVER.</span></h2>
+      <p>Chennai Super Kings · Est. 2008</p>
+    </div>
+    <div class="fade-to-black" aria-hidden="true"></div>
+  </section>
+
+  <!-- ══════════════════ SCRIPTS ══════════════════ -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    // ── REDUCED MOTION ──
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+    function applyStaticFallback() {
+      document.querySelectorAll('[data-animate]').forEach(el => {
+        el.style.opacity = '1';
+        el.style.transform = 'none';
+      });
+    }
+
+    if (prefersReducedMotion.matches) {
+      applyStaticFallback();
+    }
+
+    prefersReducedMotion.addEventListener('change', e => {
+      if (e.matches) {
+        ScrollEngine.destroy();
+        applyStaticFallback();
+      }
+    });
+
+    // ── SQUAD DATA ──
+        const squadData = [
+    { name: 'Ruturaj Gaikwad', role: 'Batsman / Captain', initials: 'RG' },
+    { name: 'Sanju Samson', role: 'Wicketkeeper Batsman', initials: 'SS' },
+    { name: 'Urvil Patel', role: 'Wicketkeeper Batsman', initials: 'UP' },
+    { name: 'Dewald Brevis', role: 'Batsman', initials: 'DB' },
+    { name: 'Shivam Dube', role: 'All-rounder', initials: 'SD' },
+    { name: 'Jamie Overton', role: 'All-rounder', initials: 'JO' },
+    { name: 'Akil', role: 'All-rounder', initials: 'AK' },
+    { name: 'Noor Ahmad', role: 'Spinner', initials: 'NA' },
+    { name: 'Mukesh Choudhary', role: 'Fast Bowler', initials: 'MC' },
+    { name: 'Anshul Kamboj', role: 'Fast Bowler', initials: 'AK' },
+    { name: 'Gurjapneet Singh', role: 'Fast Bowler', initials: 'GS' },
+    ];
+    // ── RENDER SQUAD CARDS ──
+    const squadGrid = document.getElementById('squad-grid');
+    squadData.forEach((player, i) => {
+      const article = document.createElement('article');
+      article.className = 'player-card';
+      article.tabIndex = 0;
+      article.setAttribute('data-index', i);
+      article.innerHTML = `
+        <div class="card-portrait-placeholder">
+          <span class="initials">${player.initials}</span>
+        </div>
+        <div class="card-info">
+          <h3>${player.name}</h3>
+          <p>${player.role}</p>
+        </div>
+        <div class="card-border-glow" aria-hidden="true"></div>
+      `;
+
+      // Hover tilt
+      article.addEventListener('mousemove', e => {
+        const rect = article.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const dx = (e.clientX - cx) / (rect.width / 2);
+        const dy = (e.clientY - cy) / (rect.height / 2);
+        article.style.transform = `perspective(600px) rotateX(${-dy * 8}deg) rotateY(${dx * 8}deg) translateY(0)`;
+      });
+      article.addEventListener('mouseleave', () => {
+        article.style.transform = '';
+      });
+
+      // Keyboard focus glow
+      article.addEventListener('focus', () => article.classList.add('hovered'));
+      article.addEventListener('blur',  () => article.classList.remove('hovered'));
+
+      squadGrid.appendChild(article);
+    });
+
+    // ── PURE SCROLL ENGINE FUNCTIONS ──
+    function computeProgress(scrollPos, start, end) {
+      if (scrollPos <= start) return 0;
+      if (scrollPos >= end)   return 1;
+      return (scrollPos - start) / (end - start);
+    }
+
+    function computeLayerValue(progress, from, to) {
+      const p = Math.max(0, Math.min(1, progress));
+      return from + (to - from) * p;
+    }
+
+    // ── CHARACTER SPLIT for "MOST CONSISTENT FRANCHISE" ──
+    const labelEl = document.getElementById('label-consistent');
+    const labelText = labelEl.textContent;
+    labelEl.innerHTML = labelText.split('').map(ch =>
+      ch === ' ' ? ' ' : `<span>${ch}</span>`
+    ).join('');
+
+    // ── PARTICLE SYSTEM ──
+    const canvas = document.getElementById('particles');
+    const ctx = canvas.getContext('2d');
+    let rafId = null;
+    let running = true;
+
+    function resizeCanvas() {
+      canvas.width  = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const NUM_PARTICLES = 60;
+    const particles = Array.from({ length: NUM_PARTICLES }, () => ({
+      x:  Math.random() * window.innerWidth,
+      y:  Math.random() * window.innerHeight,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      r:  Math.random() * 2 + 0.5,
+      gold: Math.random() > 0.65,
+    }));
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0) p.x = canvas.width;
+        if (p.x > canvas.width)  p.x = 0;
+        if (p.y < 0) p.y = canvas.height;
+        if (p.y > canvas.height) p.y = 0;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.gold
+          ? 'rgba(245,197,24,0.4)'
+          : 'rgba(255,255,255,0.25)';
+        ctx.fill();
+      });
+      if (running) rafId = requestAnimationFrame(drawParticles);
+    }
+
+    const particleSystem = {
+      pause() { running = false; cancelAnimationFrame(rafId); },
+      resume() {
+        if (!running) { running = true; drawParticles(); }
+      }
+    };
+
+    if (!prefersReducedMotion.matches) drawParticles();
+
+    // ── CTA BUTTON ──
+    const ctaBtn = document.getElementById('cta-btn');
+    const sweepOverlay = document.querySelector('.sweep-overlay');
+
+    ctaBtn.addEventListener('click', () => {
+      sweepOverlay.classList.add('sweep-active');
+      sweepOverlay.addEventListener('animationend', () => {
+        sweepOverlay.classList.remove('sweep-active');
+        document.getElementById('dhoni').scrollIntoView({ behavior: 'smooth' });
+      }, { once: true });
+    });
+
+    // ── GSAP SCROLL ENGINE ──
+    const ScrollEngine = {
+      triggers: [],
+
+      init() {
+        if (prefersReducedMotion.matches) return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        // ─ Hero entrance ─
+        const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+        heroTl
+          .to('#hero h1',          { opacity: 1, y: 0, duration: 1.2 }, 0.3)
+          .to('#hero .hero-sub',   { opacity: 1, y: 0, duration: 1 },   0.7)
+          .to('#hero .cta-btn',    { opacity: 1, y: 0, duration: 0.8 }, 1.0);
+
+        // ─ Dhoni sticky section ─
+        const dhoniTl = gsap.timeline({ defaults: { ease: 'none' } });
+        dhoniTl
+          .to('#dhoni .parallax-bg', { y: '-20%' }, 0)
+          .to('#dhoni .parallax-fg', { y: '-40%' }, 0)
+          .to('#dhoni .portrait',    { scale: 1.15 }, 0)
+          .to('#dhoni h2',           { opacity: 1, y: 0, duration: 0.3 }, 0.2)
+          .to('#dhoni p',            { opacity: 1, y: 0, duration: 0.3 }, 0.35);
+
+        this.triggers.push(ScrollTrigger.create({
+          trigger: '#dhoni',
+          start: 'top top',
+          end: 'bottom bottom',
+          pin: '#dhoni .sticky-inner',
+          scrub: 1,
+          animation: dhoniTl,
+        }));
+
+        // ─ Cinematic transition ─
+        const transTl = gsap.timeline({ defaults: { ease: 'none' } });
+        transTl
+          .fromTo('#transition .light-streak', { x: '-100%' }, { x: '200%' }, 0)
+          .fromTo('#transition .light-beam',   { scale: 0.5 }, { scale: 1.5 }, 0)
+          .fromTo('#transition .fog-sweep',    { x: '-100%' }, { x: '100%' }, 0)
+          .fromTo('#transition .stadium-flash',{ opacity: 0 }, { opacity: 0.8, yoyo: true, repeat: 0 }, 0.4);
+
+        this.triggers.push(ScrollTrigger.create({
+          trigger: '#transition',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1,
+          animation: transTl,
+        }));
+
+        // ─ Ruturaj sticky section ─
+        const ruturajTl = gsap.timeline({ defaults: { ease: 'power1.inOut' } });
+        ruturajTl
+          .to('#ruturaj .parallax-bg', { y: '-20%' }, 0)
+          .to('#ruturaj .parallax-fg', { y: '-40%' }, 0)
+          .to('#ruturaj .portrait',    { scale: 1.1 }, 0)
+          .to('#ruturaj h2',           { opacity: 1, y: 0, duration: 0.3 }, 0.2)
+          .to('#ruturaj p',            { opacity: 1, y: 0, duration: 0.3 }, 0.35);
+
+        this.triggers.push(ScrollTrigger.create({
+          trigger: '#ruturaj',
+          start: 'top top',
+          end: 'bottom bottom',
+          pin: '#ruturaj .sticky-inner',
+          scrub: 1.5,
+          animation: ruturajTl,
+        }));
+
+        // ─ Squad card reveals ─
+        document.querySelectorAll('.player-card').forEach((card, i) => {
+          this.triggers.push(ScrollTrigger.create({
+            trigger: card,
+            start: `top 90%`,
+            end: 'top 60%',
+            scrub: false,
+            onEnter: () => {
+              gsap.to(card, {
+                opacity: 1,
+                rotateY: 0,
+                y: 0,
+                duration: 0.7,
+                delay: (i % 4) * 0.08,
+                ease: 'power3.out',
+              });
+            },
+          }));
+        });
+
+        // ─ Achievement counters ─
+        const counterTitles = { val: 0 };
+        const counterCL     = { val: 0 };
+
+        this.triggers.push(ScrollTrigger.create({
+          trigger: '#achievements',
+          start: 'top 90%',
+          end: 'bottom 80%',
+          scrub: 1,
+          onUpdate(self) {
+            const p = self.progress;
+            const titles = Math.round(computeLayerValue(p, 0, 5));
+            const cl     = Math.round(computeLayerValue(p, 0, 2));
+            document.getElementById('counter-titles').textContent = titles;
+            document.getElementById('counter-cl').textContent     = cl;
+          },
+        }));
+
+        // ─ Char reveal ─
+        const chars = document.querySelectorAll('#label-consistent span');
+        this.triggers.push(ScrollTrigger.create({
+          trigger: '#achievements',
+          start: 'top 60%',
+          end: 'bottom 40%',
+          scrub: 1,
+          onUpdate(self) {
+            const p = self.progress;
+            chars.forEach((ch, i) => {
+              const threshold = i / chars.length;
+              const chProgress = Math.max(0, Math.min(1, (p - threshold) / (1 / chars.length)));
+              ch.style.opacity   = chProgress;
+              ch.style.transform = `translateY(${(1 - chProgress) * 20}px)`;
+            });
+          },
+        }));
+
+        // ─ Trophy Cabinet ─
+        const trophyTl = gsap.timeline({ defaults: { ease: 'none' } });
+        trophyTl
+          .to('#trophy-cabinet .trophy-bg',      { y: '-15%' }, 0)
+          .to('#trophy-cabinet .trophy-message',  { opacity: 1, scale: 1, duration: 0.4 }, 0.1)
+          .to('#trophy-cabinet .fade-to-black',   { opacity: 1 }, 0.7);
+
+        this.triggers.push(ScrollTrigger.create({
+          trigger: '#trophy-cabinet',
+          start: 'top 80%',
+          end: 'bottom top',
+          scrub: 1,
+          animation: trophyTl,
+        }));
+      },
+
+      destroy() {
+        this.triggers.forEach(t => t.kill());
+        this.triggers = [];
+        ScrollTrigger.getAll().forEach(t => t.kill());
+      },
+    };
+
+    ScrollEngine.init();
+
+    // ── RESIZE DEBOUNCE ──
+    let resizeTimer;
+    const ro = new ResizeObserver(() => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        if (typeof ScrollTrigger !== 'undefined') ScrollTrigger.refresh();
+      }, 200);
+    });
+    ro.observe(document.body);
+
+  })();
+  </script>
+</body>
+</html>
